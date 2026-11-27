@@ -1,3 +1,7 @@
-# RIPL 5S & Scrap page
+# RIPL shop floor pages
 
-Shop-floor page opened from the area QR codes. Static page; data goes to the RIPL 5S Automation Apps Script (ExtApi.gs) and the Reyansh 5S & Leakage Control Backend sheet.
+Static pages opened from QR codes on the Reyansh shop floor. Each system keeps its own folder:
+
+- `5s/` - 5S photos, scrap weighing, shift close, problems (backend: RIPL 5S Automation Apps Script, ExtApi.gs)
+
+Pull before every push; other folders are maintained separately.
