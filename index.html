@@ -7,49 +7,54 @@
 <title>RIPL Shop Floor</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans Devanagari",sans-serif;background:#f3f4f6;color:#111}
-  header{background:#0b5cab;color:#fff;padding:12px 16px;font-size:19px;font-weight:700}
-  header small{display:block;font-weight:400;font-size:13px;opacity:.9}
+  header{background:#0b5cab;color:#fff;padding:10px 14px;font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  header small{display:block;font-weight:400;font-size:13px;opacity:.9} header a{color:#fff;font-size:13px;font-weight:400;text-decoration:underline;white-space:nowrap}
   #testbar{background:#fde68a;color:#7c2d12;text-align:center;font-size:13px;padding:4px;display:none}
   #qbar{background:#fef3c7;color:#92400e;text-align:center;font-size:14px;padding:6px;display:none}
   main{padding:12px;max-width:560px;margin:auto}
   .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{font-size:20px;margin:0 0 6px}
   label{display:block;font-weight:600;margin:12px 0 4px}
   input,select,textarea{width:100%;font-size:18px;padding:12px;border:1px solid #bbb;border-radius:8px;background:#fff}
   button{width:100%;font-size:18px;padding:14px;border:0;border-radius:10px;background:#0b5cab;color:#fff;margin-top:10px}
   button:disabled{opacity:.5}
   button.alt{background:#e5e7eb;color:#111} button.red{background:#b00020} button.green{background:#137333} button.amber{background:#b45309}
-  .names button{background:#fff;color:#111;border:1px solid #bbb;text-align:left;font-size:20px}
-  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .tile{margin:0;padding:18px 8px;min-height:130px;border-radius:14px;font-size:17px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .tile .ic{font-size:44px;line-height:1;margin-bottom:8px}
-  .t5s{background:#137333} .tmt{background:#b00020} .tsc{background:#b45309} .tpr{background:#0b5cab}
+  .names button{background:#fff;color:#111;border:1px solid #bbb;text-align:left;font-size:19px;margin-top:6px}
+  .names small{color:#666;font-size:13px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{margin:0;padding:14px 6px;min-height:112px;border-radius:14px;font-size:16px;line-height:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .tile .ic{font-size:38px;line-height:1;margin-bottom:6px}
+  .t1{background:#137333} .t2{background:#b00020} .t3{background:#b45309} .t4{background:#0b5cab} .t5{background:#6d28d9} .t6{background:#0f766e} .t7{background:#334155}
+  .extra button{background:#fff;color:#0b5cab;border:2px solid #0b5cab;font-size:17px;padding:12px}
+  .badge{background:#b00020;color:#fff;border-radius:10px;padding:1px 8px;font-size:14px;margin-left:6px}
   .muted{color:#555;font-size:14px} .err{color:#b00020;font-weight:600} .ok{color:#137333;font-weight:600}
-  .bigok{background:#137333;color:#fff;border-radius:14px;padding:26px 14px;text-align:center}
-  .bigok .ref{font-size:34px;font-weight:800;margin:8px 0;letter-spacing:1px}
+  .bigok{background:#137333;color:#fff;border-radius:14px;padding:22px 14px;text-align:center}
+  .bigok .ref{font-size:28px;font-weight:800;margin:8px 0;letter-spacing:1px}
   .bigq{background:#b45309;color:#fff;border-radius:14px;padding:22px 14px;text-align:center}
   img.prev,video.prev{max-width:100%;margin-top:8px;border-radius:8px}
   .row{display:flex;gap:8px} .row>*{flex:1}
   .tk{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:8px}
-  .yn{display:flex;gap:8px} .yn button{margin-top:0;background:#e5e7eb;color:#111} .yn button.on{background:#b00020;color:#fff} .yn button.on.no{background:#137333}
-  .pin{font-size:30px;letter-spacing:10px;text-align:center}
+  .seg{display:flex;flex-wrap:wrap;gap:6px} .seg button{flex:1 1 45%;margin-top:0;background:#e5e7eb;color:#111;font-size:16px;padding:12px 6px}
+  .seg button.on{background:#0b5cab;color:#fff}
+  .brd h3{font-size:16px;margin:14px 0 4px;color:#0b5cab} .brd div{font-size:14px;padding:3px 0;border-bottom:1px solid #eee}
 </style>
 </head>
 <body>
-<header>RIPL Shop Floor / शॉप फ़्लोर<small id="areaName">Loading… / लोड हो रहा है…</small></header>
-<div id="testbar">Test mode: nothing is posted on WhatsApp yet / टेस्ट मोड</div>
+<header><div>RIPL Shop Floor / शॉप फ़्लोर<small id="sub">Loading… / लोड हो रहा है…</small></div><a id="notme" href="#" onclick="notMe();return false" style="display:none">Not me / मैं नहीं</a></header>
+<div id="testbar">Preview: nothing is posted on WhatsApp yet / टेस्ट मोड</div>
 <div id="qbar"></div>
 <main id="app"><div class="card">Loading… / लोड हो रहा है…</div></main>
 <script>
-// Save API: Apps Script "RIPL 5S Automation" web app (doPost in ExtApi.gs, tiles in ShopFloor.gs).
+// Save API: Apps Script "RIPL 5S Automation" web app (doPost in ExtApi.gs -> ShopFloor.gs v2).
 const API = "https://script.google.com/macros/s/AKfycbyU6yy2vi_JkIVZ0VD2LAaezr3_ri-IyWEg3u1WprubOJrDYzFG9eFshPHzGofayjBT/exec";
 const Q = new URLSearchParams(location.search);
-const AREA = Q.get('a') || '', MACH = Q.get('m') || '', TEST = Q.get('test') === '1';
-// Plant Head / CEO private link: ...?a=<area>#k=<key> or .../#k=<key>. The key stays on the phone.
-const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';
-const S = { boot:null, me:null, name:'', pin:'', photo:'', yn:{} };
+const LOC = Q.get('loc') || Q.get('a') || '', MACH = Q.get('m') || '', TEST = Q.get('test') === '1', VIEW = Q.get('view') || '';
+const KEY = new URLSearchParams(location.hash.slice(1)).get('k') || '';      // Plant Head / CEO private link
+const NK = 'ripl_sf_name', BK = 'ripl_sf_boot2';
+const S = { boot:null, me:null, name: localStorage.getItem(NK) || '', photo:{}, sel:{} };
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const q = s => esc(s).replace(/'/g,"\\'");
+const q = s => esc(s).replace(/\\/g,'\\\\').replace(/&#39;/g,"\\&#39;");
 
 class NetErr extends Error {}
 async function call(fn, args){
@@ -60,276 +65,300 @@ async function call(fn, args){
   if(!j.ok) throw new Error(j.error || 'Failed');
   return j.data;
 }
-function who(extra){ return Object.assign({area:AREA, name:S.name, pin:S.pin, key:KEY||undefined, test:TEST||undefined}, extra||{}); }
+function who(extra){ return Object.assign({loc:LOC, name:S.name, key:KEY||undefined, test:TEST||undefined}, extra||{}); }
 const cid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 
 /* ---------- offline queue: kept on the phone and retried ---------- */
 const QK = 'ripl_sf_queue';
 const qGet = () => { try{ return JSON.parse(localStorage.getItem(QK)||'[]'); }catch(e){ return []; } };
 const qSet = a => { try{ localStorage.setItem(QK, JSON.stringify(a)); }catch(e){ alert('Phone storage full. / फ़ोन की मेमोरी भरी है।'); } qBar(); };
-function qBar(){ const n = qGet().length, b = $('qbar'); b.style.display = n ? 'block' : 'none'; b.textContent = n ? n+' entry waiting to send. Will retry automatically. / '+n+' एंट्री भेजनी बाकी है।' : ''; }
+function qBar(){ const n = qGet().length, b = $('qbar'); b.style.display = n ? 'block' : 'none'; b.textContent = n ? n+' entry saved on this phone, will send automatically / '+n+' एंट्री फ़ोन में है, अपने-आप जाएगी' : ''; }
 let flushing = false;
 async function qFlush(){
   if(flushing) return; flushing = true;
   for(const it of qGet()){
     try{ await call(it.fn, it.args); qSet(qGet().filter(x=>x.args.cid!==it.args.cid)); }
-    catch(e){ if(e instanceof NetErr) break; qSet(qGet().filter(x=>x.args.cid!==it.args.cid)); alert('Could not save an earlier entry: '+e.message); }
+    catch(e){ if(e instanceof NetErr) break; qSet(qGet().filter(x=>x.args.cid!==it.args.cid)); alert('An earlier entry could not be saved: '+e.message); }
   }
   flushing = false;
 }
-window.addEventListener('online', qFlush); setInterval(qFlush, 60000);
+window.addEventListener('online', qFlush); setInterval(qFlush, 45000);
 
-/* ---------- screens ---------- */
-function view(html){ $('app').innerHTML = html; window.scrollTo(0,0); }
+/* ---------- screen helpers ---------- */
+function view(html){ $('app').innerHTML = html; $('app').dataset.screen=''; window.scrollTo(0,0); }
 function busy(on, t){ const b=$('busy'); if(b) b.textContent = on ? (t||'Saving… / सेव हो रहा है…') : ''; document.querySelectorAll('button').forEach(x=>x.disabled=on); }
-function err(e){ const m=$('msg'); if(m){ m.className='err'; m.textContent = e.message || e; } busy(false); }
-const back = (to) => '<button class="alt" onclick="'+(to||'home()')+'">Back / वापस</button><p id="busy" class="muted"></p><p id="msg"></p>';
+function err(e){ const m=$('msg'); if(m){ m.className='err'; m.textContent = e.message || e; m.scrollIntoView({block:'center'}); } busy(false); }
+const foot = (to) => '<p id="busy" class="muted"></p><p id="msg"></p><button class="alt" onclick="'+(to||'home()')+'">Back / वापस</button>';
+const val = id => { const e=$(id); return e ? String(e.value).trim() : ''; };
+const opt = (list, sel) => list.map(x => { const v = typeof x==='object'?x.v:x, t = typeof x==='object'?x.t:x; return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(t)+'</option>'; }).join('');
+const pick = '<option value="">- choose / चुनें -</option>';
+function seg(key, items, def){ S.sel[key] = def||''; return '<div class="seg" id="sg_'+key+'">'+items.map(x=>{ const v=typeof x==='object'?x.v:x, t=typeof x==='object'?x.t:x; return '<button type="button" data-v="'+esc(v)+'" class="'+(v===def?'on':'')+'" onclick="setSeg(\''+key+'\',this)">'+esc(t)+'</button>'; }).join('')+'</div>'; }
+function setSeg(key, b){ S.sel[key] = b.dataset.v; [...$('sg_'+key).children].forEach(x=>x.className = x===b?'on':''); const f = window['on_'+key]; if(f) f(b.dataset.v); }
+const shiftSeg = () => seg('shift', [{v:'Day',t:'Day / दिन'},{v:'Night',t:'Night / रात'}], S.boot.shift);
 
-function okScreen(ref, line, extraBtn){
-  view('<div class="bigok"><div style="font-size:54px">✔</div><div>Saved / सेव हो गया</div><div class="ref">'+esc(ref)+'</div><div>'+esc(line||'')+'</div></div>' +
+function okScreen(r, line, extraBtn){
+  const tgt = r.target ? '<div>'+esc(r.target)+'</div>' : (r.routed===false ? '<div>Saved. It will be filed in a few minutes. / सेव हो गया, कुछ मिनट में दर्ज होगा।</div>' : '');
+  view('<div class="bigok"><div style="font-size:50px">✔</div><div>Saved / सेव हो गया</div><div class="ref">'+esc(r.ref)+'</div>'+tgt+'<div>'+esc(line||'')+'</div></div>' +
     '<div class="card">'+(extraBtn||'')+'<button onclick="home()">OK / ठीक है</button></div>');
 }
 async function submit(fn, args, okLine, after){
   args.cid = cid(); busy(true);
-  try{ const r = await call(fn, args); after ? after(r) : okScreen(r.ref, okLine); }
+  try{ const r = await call(fn, args); after ? after(r) : okScreen(r, okLine); }
   catch(e){
     if(e instanceof NetErr){ const a = qGet(); a.push({fn, args, at: Date.now()}); qSet(a);
-      view('<div class="bigq"><div style="font-size:44px">⏳</div><b>Kept on this phone / फ़ोन में रखा गया</b><p>No network right now. It will be sent automatically when the network is back. Do not enter it again. / नेटवर्क आने पर अपने-आप चला जाएगा। दोबारा न भरें।</p></div><div class="card"><button onclick="home()">OK / ठीक है</button></div>'); }
+      view('<div class="bigq"><div style="font-size:44px">⏳</div><b>Saved on this phone, will send / फ़ोन में सेव, अपने-आप जाएगा</b><p>No network right now. It goes automatically when the network is back. Do not enter it again. / नेटवर्क आने पर अपने-आप चला जाएगा। दोबारा न भरें।</p></div><div class="card"><button onclick="home()">OK / ठीक है</button></div>'); }
     else err(e);
   }
 }
 
-/* ---------- photos and video ---------- */
-function readMedia(input, previewId, allowVideo){
+/* ---------- photos (compressed to 1280 px) and short video ---------- */
+function readMedia(input, key, allowVideo){
   const f = input.files && input.files[0]; if(!f) return;
+  const pv = $('pv_'+key);
   if(f.type.indexOf('video')===0){
     if(!allowVideo){ alert('Photo only / सिर्फ़ फ़ोटो'); input.value=''; return; }
     if(f.size > 8*1024*1024){ alert('Video too long. Keep it under 15 seconds. / वीडियो 15 सेकंड से छोटा रखें।'); input.value=''; return; }
-    const rd = new FileReader(); rd.onload = () => { S.photo = rd.result; $(previewId).innerHTML = '<video class="prev" src="'+S.photo+'" controls></video>'; }; rd.readAsDataURL(f); return;
+    const rd = new FileReader(); rd.onload = () => { S.photo[key] = rd.result; pv.innerHTML = '<video class="prev" src="'+rd.result+'" controls></video>'; }; rd.readAsDataURL(f); return;
   }
   const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => {
     const k = Math.min(1, 1280/Math.max(img.width, img.height));
     const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    S.photo = c.toDataURL('image/jpeg', 0.7);
-    $(previewId).innerHTML = '<img class="prev" src="'+S.photo+'">'; URL.revokeObjectURL(url);
+    S.photo[key] = c.toDataURL('image/jpeg', 0.7); pv.innerHTML = '<img class="prev" src="'+S.photo[key]+'">'; URL.revokeObjectURL(url);
   };
   img.src = url;
 }
-const camera = (id, lbl, video) => '<label>'+(lbl||'Photo / फ़ोटो')+'</label><input type="file" accept="'+(video?'image/*,video/*':'image/*')+'" capture="environment" onchange="readMedia(this,\''+id+'\','+(video?'true':'false')+')"><div id="'+id+'"></div>';
-function yn(key, def){ S.yn[key] = def; return '<div class="yn" id="yn_'+key+'"><button type="button" class="'+(def?'on':'')+'" onclick="setYn(\''+key+'\',true)">Yes / हाँ</button><button type="button" class="no '+(def?'':'on')+'" onclick="setYn(\''+key+'\',false)">No / नहीं</button></div>'; }
-function setYn(key, v){ S.yn[key] = v; const b = $('yn_'+key).children; b[0].className = v?'on':''; b[1].className = 'no '+(v?'':'on'); }
-const opt = (list, sel) => list.map(x => { const v = typeof x==='object'?x.v:x, t = typeof x==='object'?x.t:x; return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(t)+'</option>'; }).join('');
+function camera(key, lbl, video){ S.photo[key] = ''; return '<label>'+lbl+'</label><input type="file" accept="'+(video?'image/*,video/*':'image/*')+'" capture="environment" onchange="readMedia(this,\''+key+'\','+(video?'true':'false')+')"><div id="pv_'+key+'"></div>'; }
 
-/* ---------- start, name and PIN ---------- */
-let idleTimer;
-function idle(){ clearTimeout(idleTimer); if(KEY) return; idleTimer = setTimeout(()=>{ S.name=''; S.pin=''; S.me=null; if(S.boot) pickName(); }, 180000); }
-document.addEventListener('click', idle); document.addEventListener('input', idle);
-
+/* ---------- start ---------- */
 async function start(){
   qBar(); qFlush();
-  if(KEY && !AREA){ $('areaName').textContent = 'Approvals / अप्रूवल'; return approvals(); }
-  if(!AREA){ view('<div class="card err">Scan the QR code at your area. / अपने एरिया का QR स्कैन करें।</div>'); return; }
-  try{ S.boot = await call('sf_boot', {area: AREA, machine: MACH}); }
-  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card"><button onclick="start()">Try again / फिर से</button></div>'); return; }
-  $('areaName').textContent = S.boot.area.name + '  |  ' + S.boot.area.id + (S.boot.machine ? '  |  ' + S.boot.machine.name : '');
-  if(S.boot.test || TEST) $('testbar').style.display = 'block';
-  if(KEY) return login();
-  pickName();
+  try{ const c = JSON.parse(localStorage.getItem(BK)||'null'); if(c) S.boot = c; }catch(e){}
+  try{ const b = await call('sf_boot', {loc: LOC, key: KEY||undefined}); S.boot = b; try{ localStorage.setItem(BK, JSON.stringify(b)); }catch(e){} }
+  catch(e){ if(!S.boot){ view('<div class="card err">'+esc(e.message)+'</div><div class="card"><button onclick="start()">Try again / फिर से</button></div>'); return; } }
+  $('testbar').style.display = S.boot.test ? 'block' : 'none';
+  $('sub').textContent = S.boot.area ? S.boot.area.name : 'Reyansh International';
+  if(VIEW==='board') return board();
+  if(KEY){ S.name = S.boot.approver; S.me = {name:S.boot.approver, leader:true, approver:true}; return home(); }
+  S.name ? loadMe() : pickName();
 }
 function pickName(){
-  const p = S.boot.people;
-  view('<div class="card"><b>Who are you? / आप कौन हैं?</b><div class="names">' +
-    (p.length ? p.map(x=>'<button onclick="setName(\''+q(x.name)+'\','+(x.pin?'true':'false')+')">'+esc(x.name)+(x.leader?' <span class="muted">(line leader)</span>':'')+'</button>').join('') : '<p class="muted">No names set up for this area yet. Ask the Plant Head. / इस एरिया के लिए नाम नहीं जुड़े हैं।</p>') +
-    '</div></div>');
+  $('notme').style.display = 'none';
+  view('<div class="card"><h2>Who are you? / आप कौन हैं?</h2><input id="nf" placeholder="Type your name / अपना नाम लिखें" oninput="nameList()" autocomplete="off"><div class="names" id="nl"></div><p class="muted">The phone remembers your name. Name not in the list? Tell the Plant Head. / नाम नहीं है तो प्लांट हेड को बताएं।</p></div>');
+  nameList();
 }
-function setName(n, needPin){
-  S.name = n; S.pin = '';
-  if(!needPin) return login();
-  view('<div class="card"><b>'+esc(n)+'</b><label>Your 4-digit PIN / अपना 4 अंक का PIN</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">' +
-    '<button onclick="S.pin=$(\'pin\').value;login()">Continue / आगे</button>' + back('pickName()') + '</div>');
-  setTimeout(()=>$('pin') && $('pin').focus(), 50);
+function nameList(){
+  const f = val('nf').toLowerCase();
+  const ps = S.boot.people.filter(p => !f || p.n.toLowerCase().indexOf(f)>=0).slice(0, 40);
+  $('nl').innerHTML = ps.map(p => '<button onclick="setName(\''+q(p.n)+'\')">'+esc(p.n)+(p.d?' <small>'+esc(p.d)+'</small>':'')+'</button>').join('') || '<p class="muted">No match / नहीं मिला</p>';
 }
-async function login(){
-  busy(true,'Loading… / लोड हो रहा है…');
-  try{ S.me = await call('sf_login', who()); S.name = S.me.name; home(); }
-  catch(e){ if(e instanceof NetErr && S.name){ S.me = {name:S.name, leader:false, tickets:[]}; home(); } else { view('<div class="card err">'+esc(e.message)+'</div><div class="card"><button onclick="pickName()">Back / वापस</button></div>'); } }
+function setName(n){ S.name = n; localStorage.setItem(NK, n); loadMe(); }
+function notMe(){ localStorage.removeItem(NK); S.name=''; S.me=null; pickName(); }
+async function loadMe(){
+  $('notme').style.display = KEY ? 'none' : 'inline';
+  const p = S.boot.people.find(x=>x.n===S.name);
+  if(!p){ return notMe(); }
+  S.me = S.me && S.me.name===S.name ? S.me : {name:p.n, leader:!!p.l, store:!!p.s, guard:!!p.g};
+  home();
+  try{ S.me = await call('sf_me', who()); home(true); }catch(e){}
 }
 
-function home(){
-  S.photo=''; S.yn={};
+/* ---------- home ---------- */
+const TILES = [
+  ['go5s()','t1','🧹','5S','5S / सफ़ाई'], ['goBd()','t2','🔧','Machine breakdown','मशीन ख़राब'], ['goScrap()','t3','♻️','Scrap weighing','स्क्रैप तौल'],
+  ['goProd()','t4','📊','Production entry','प्रोडक्शन'], ['goHo()','t5','📦','Material handover','माल देना'], ['goGate(\'IN\')','t6','🚚','Gate IN','गेट अंदर'], ['goGate(\'OUT\')','t7','🚛','Gate OUT','गेट बाहर']
+];
+function home(refresh){
+  if(refresh && $('app').dataset.screen!=='home') return;
   const m = S.me || {};
-  view('<div class="card"><div class="muted">'+esc(S.name)+' · '+esc(S.boot.shift)+' shift'+(m.leader?' · line leader':'')+'</div></div>' +
-    '<div class="tiles">' +
-    '<button class="tile t5s" onclick="go5s()"><span class="ic">🧹</span>5S<br>सफाई</button>' +
-    '<button class="tile tmt" onclick="goMaint()"><span class="ic">🔧</span>Maintenance<br>मशीन खराब</button>' +
-    '<button class="tile tsc" onclick="goScrap()"><span class="ic">♻️</span>Scrap<br>स्क्रैप</button>' +
-    '<button class="tile tpr" onclick="goProd()"><span class="ic">📊</span>Production<br>प्रोडक्शन</button>' +
-    '</div>' +
-    (m.leader && m.pending5s ? '<div class="card"><button class="green" onclick="approve5s()">Approve 5S photos ('+m.pending5s+') / 5S अप्रूव करें</button></div>' : '') +
-    (KEY ? '' : '<div class="card"><button class="alt" onclick="S.name=\'\';S.pin=\'\';pickName()">Change name / नाम बदलें</button></div>'));
+  let x = '<div class="card"><b>'+esc(S.name)+'</b>'+(S.boot.area?' · '+esc(S.boot.area.name):'')+' · '+esc(S.boot.shift)+' shift<div class="tiles" style="margin-top:10px">' +
+    TILES.map(t => '<button class="tile '+t[1]+'" onclick="'+t[0]+'"><span class="ic">'+t[2]+'</span>'+t[3]+'<br>'+t[4]+'</button>').join('') + '</div></div>';
+  let ex = '';
+  const b = n => n ? '<span class="badge">'+n+'</span>' : '';
+  if(m.leader || m.store) ex += '<button onclick="goHoWait()">Confirm material received / माल मिला'+b(m.hoWaiting)+'</button>';
+  if(m.leader) ex += '<button onclick="goBdList()">Update a breakdown / ब्रेकडाउन अपडेट'+b(m.openBd)+'</button><button onclick="approve5s()">Approve 5S / 5S मंज़ूर'+b(m.pending5s)+'</button>';
+  if(m.store || m.leader) ex += '<button onclick="goGrn()">Gate IN count (store) / गेट माल गिनती'+b(m.grnPending)+'</button>';
+  if(m.approver) ex += '<button onclick="verifyBd()">Close fixed machines / मशीन चालू की पुष्टि</button>';
+  ex += '<button onclick="board()">Live board / लाइव बोर्ड</button>';
+  view(x + '<div class="card extra">'+ex+'</div>'); $('app').dataset.screen='home';
 }
 
-/* ---------- 5S ---------- */
+/* ---------- 1. 5S ---------- */
+const areaSel = (id) => '<label>Area / एरिया</label><select id="'+id+'" onchange="on_area()">'+pick+opt(S.boot.areas.map(a=>({v:a.id,t:a.name})), LOC)+'</select>';
 function go5s(){
-  const t = (S.me && S.me.tickets) || [];
-  const row = x => {
-    let st, btn = '';
-    if(x.status==='Done - awaiting check'){ st = 'Before ✓ After ✓ · waiting for approval / अप्रूवल का इंतज़ार'; }
-    else if(x.status==='Redo'){ st = 'Sent back. Clean again. / दोबारा सफ़ाई करें'; btn = '<button onclick="photo5s(\''+q(x.id)+'\',\'after\')">Take after photo / बाद की फ़ोटो</button>'; }
-    else if(x.hasBefore){ st = 'Before ✓ · after photo pending / बाद की फ़ोटो बाकी'; btn = '<button class="green" onclick="photo5s(\''+q(x.id)+'\',\'after\')">Take after photo / बाद की फ़ोटो</button>'; }
-    else { st = 'Not started / शुरू नहीं'; btn = '<button onclick="photo5s(\''+q(x.id)+'\',\'before\')">Take before photo / पहले की फ़ोटो</button>'; }
-    return '<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.pillar||'')+'<div class="muted">'+esc(String(x.action||'').slice(0,140))+'</div><div class="muted"><b>'+esc(st)+'</b></div>'+btn+'</div>';
-  };
-  view('<div class="card"><b>🧹 5S tasks here / आज के 5S काम</b>' + (t.length ? t.map(row).join('') : '<p class="muted">No open 5S task for this area now. / अभी कोई 5S काम नहीं है।</p>') + back() + '</div>');
+  view('<div class="card"><h2>🧹 5S</h2>'+areaSel('ar')+'<label>Entry / एंट्री</label>'+seg('kind',[{v:'before',t:'Before photo / पहले'},{v:'after',t:'After photo / बाद में'},{v:'daily',t:'Daily check / रोज़ की जाँच'},{v:'problem',t:'Problem seen / समस्या'}],'')+
+    '<div id="tkbox"></div><div id="minbox"></div><label>Note / नोट</label><textarea id="nt" rows="2"></textarea>'+camera('p','Photo / फ़ोटो')+'<button class="green" onclick="send5s()">Submit / भेजें</button>'+foot()+'</div>');
 }
-function photo5s(id, kind){
-  S.photo=''; S.tk = id; S.kind = kind;
-  const x = ((S.me && S.me.tickets)||[]).find(t=>t.id===id) || {};
-  view('<div class="card"><b>'+(kind==='after'?'After photo (cleaned) / बाद की फ़ोटो':'Before photo / पहले की फ़ोटो')+'</b><div class="muted">'+esc(id)+' · '+esc(x.pillar||'')+'</div><p>'+esc(x.action||'')+'</p>' +
-    '<p class="muted">Stand at the floor marker. Same spot and angle for both photos. / फ़्लोर मार्कर पर खड़े होकर, दोनों फ़ोटो एक ही जगह से लें।</p>' +
-    camera('pv') + '<label>Note (optional) / नोट</label><input id="nt">' +
-    '<button class="green" onclick="send5s()">Submit / भेजें</button>' + back('go5s()') + '</div>');
-}
-function send5s(){
-  if(!S.photo) return err(new Error('Take the photo first / पहले फ़ोटो लें'));
-  const kind = S.kind;
-  submit('sf_5s', who({ticket:S.tk, kind, photo:S.photo, note:$('nt').value}), null, async r => {
-    try{ S.me = await call('sf_login', who()); }catch(e){}
-    okScreen(r.ref, kind==='after' ? 'Sent for approval / अप्रूवल के लिए भेजा' : 'Now clean, then take the after photo / अब सफ़ाई करके बाद की फ़ोटो लें');
-  });
-}
+window.on_area = () => { if(S.sel.kind) on_kind(S.sel.kind); };
+window.on_kind = async (k) => {
+  $('minbox').innerHTML = (k==='before'||k==='after'||k==='problem') ? '<label>'+(k==='after'?'Minutes taken / कितने मिनट लगे':'Estimated minutes / अंदाज़न मिनट')+'</label><input id="mn" type="number" inputmode="numeric">' : '';
+  $('tkbox').innerHTML = '';
+  if(k!=='before' && k!=='after') return;
+  const ar = val('ar'); if(!ar){ $('tkbox').innerHTML = '<p class="err">Choose the area first / पहले एरिया चुनें</p>'; return; }
+  $('tkbox').innerHTML = '<p class="muted">Loading tickets… / टिकट लोड हो रहे हैं…</p>';
+  try{ const r = await call('sf_tickets', who({loc: ar})); S.tickets = r.tickets;
+    $('tkbox').innerHTML = '<label>'+(k==='after'?'Open ticket (required) / खुला टिकट':'Ticket (optional) / टिकट')+'</label><select id="tk">'+pick+opt(r.tickets.map(t=>({v:t.id, t:t.id+' - '+String(t.action||t.task||'').slice(0,60)})))+'</select>'; }
+  catch(e){ $('tkbox').innerHTML = '<p class="err">'+esc(e.message)+'</p>'; }
+};
+function send5s(){ submit('sf_5s', who({loc: val('ar'), kind: S.sel.kind, ticket: val('tk'), minutes: val('mn'), note: val('nt'), photo: S.photo.p}), S.sel.kind==='after'?'Waiting for approval / मंज़ूरी बाकी':''); }
 async function approve5s(){
-  busy(true,'Loading… / लोड हो रहा है…');
-  try{
-    const r = await call('sf_pending5s', who());
-    view('<div class="card"><b>5S waiting for approval: '+r.items.length+'</b><div class="muted">'+esc(r.approver)+'</div>' +
-      r.items.map(x=>'<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.area)+'<div class="row"><div>Before'+(x.before?'<img class="prev" src="'+x.before+'">':'<p class="muted">none</p>')+'</div><div>After'+(x.after?'<img class="prev" src="'+x.after+'">':'')+'</div></div>' +
-        '<p class="muted">Approve only if both photos are from the same spot and angle and the area is clean. / दोनों फ़ोटो एक ही जगह से हों।</p>' +
-        '<button class="green" onclick="decide5s(\''+q(x.id)+'\',true)">Approve / मंज़ूर</button><button class="red" onclick="decide5s(\''+q(x.id)+'\',false)">Redo / दोबारा</button></div>').join('') +
-      back(KEY && !AREA ? 'approvals()' : 'home()') + '</div>');
-  }catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+back(KEY && !AREA ? 'approvals()' : 'home()')+'</div>'); }
+  view('<div class="card">Loading… / लोड हो रहा है…</div>');
+  try{ const r = await call('sf_pending5s', who());
+    view('<div class="card"><h2>Approve 5S / 5S मंज़ूर</h2><p class="muted">Approve only if both photos are the same spot and the area is clean. / दोनों फ़ोटो एक जगह की हों और एरिया साफ़ हो तभी मंज़ूर करें।</p>'+(r.items.map(t=>'<div class="tk"><b>'+esc(t.id)+'</b> · '+esc(t.area)+'<div class="muted">'+esc(t.action)+'</div><div class="row"><div>Before'+(t.before?'<img class="prev" src="'+esc(t.before)+'">':' -')+'</div><div>After'+(t.after?'<img class="prev" src="'+esc(t.after)+'">':' -')+'</div></div><button class="green" onclick="decide5s(\''+q(t.id)+'\',true)">Approve / मंज़ूर</button><button class="red" onclick="decide5s(\''+q(t.id)+'\',false)">Redo / दोबारा</button></div>').join('')||'<p>Nothing waiting / कुछ बाकी नहीं</p>')+foot()+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+foot()+'</div>'); }
 }
 async function decide5s(id, ok){
-  let reason = '';
-  if(!ok){ reason = prompt('Reason for redo / दोबारा क्यों?') || ''; if(!reason) return; }
-  busy(true);
-  try{ await call('sf_decide5s', who({ticket:id, ok, reason})); if(AREA){ try{ S.me = await call('sf_login', who()); }catch(e){} } approve5s(); }
-  catch(e){ err(e); }
+  let reason=''; if(!ok){ reason = prompt('Reason for redo / दोबारा का कारण'); if(!reason) return; }
+  busy(true); try{ await call('sf_decide5s', who({ticket:id, ok, reason})); approve5s(); }catch(e){ err(e); }
 }
 
-/* ---------- Maintenance ---------- */
-const PROBLEMS = ['Machine stopped / मशीन बंद','Running slow / धीमी चल रही','Abnormal noise or vibration / आवाज़ या कंपन','Leak (oil, air, water) / लीक','Electrical fault / बिजली की खराबी','Heater or temperature / हीटर या तापमान','Mould or tool problem / मोल्ड या टूल','Spare part needed / पार्ट चाहिए','Other / अन्य'];
-function machineOpts(sel){ return opt(S.boot.machines.map(m=>({v:m.id, t:m.name+(m.status && m.status!=='Running' ? ' ('+m.status+')' : '')})), sel); }
-function goMaint(){
-  S.photo='';
-  const m = S.me || {}, sel = S.boot.machine ? S.boot.machine.id : '';
-  const bd = (m.breakdowns||[]);
-  view('<div class="card"><b>🔧 Machine problem / मशीन खराब</b>' +
-    '<label>Machine / मशीन</label><select id="mc">'+(sel?'':'<option value="">Choose / चुनें</option>')+machineOpts(sel)+'</select>' +
-    '<label>What is wrong? / क्या खराबी है?</label><select id="pb"><option value="">Choose / चुनें</option>'+opt(PROBLEMS)+'</select>' +
-    '<label>Is the line stopped? / क्या लाइन बंद है?</label>' + yn('stop', false) +
-    '<label>Details (optional) / और जानकारी</label><input id="dt">' +
-    camera('pv','Photo or 15-second video / फ़ोटो या छोटा वीडियो', true) +
-    '<button class="red" onclick="sendBd()">Report / भेजें</button>' + back() + '</div>' +
-    (m.leader ? '<div class="card"><b>Open breakdowns here / खुली शिकायतें</b>' + (bd.length ? bd.map(x=>'<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.machine)+' · '+esc(x.sev)+'<div class="muted">'+esc(x.problem)+'</div><div><b>'+esc(x.status)+'</b></div><button class="alt" onclick="bdUpd(\''+q(x.id)+'\')">Update / अपडेट</button></div>').join('') : '<p class="muted">None / कोई नहीं</p>') + '</div>' : ''));
+/* ---------- 2. Breakdown ---------- */
+function machineSel(id, extra){
+  const by = {}; S.boot.machines.forEach(m => (by[m.dept] = by[m.dept]||[]).push(m));
+  const ds = S.boot.area && S.boot.area.depts ? S.boot.area.depts.toLowerCase().split(',').map(s=>s.trim()) : [];
+  const keys = Object.keys(by).sort((a,b)=> (ds.some(d=>b.toLowerCase().indexOf(d)===0)?1:0) - (ds.some(d=>a.toLowerCase().indexOf(d)===0)?1:0));
+  return '<select id="'+id+'" onchange="on_mc && on_mc()">'+pick+keys.map(k=>'<optgroup label="'+esc(k)+'">'+opt(by[k].map(m=>({v:m.id, t:m.name+(m.crit?' ['+m.crit+']':'')})), MACH)+'</optgroup>').join('')+(extra||'')+'</select>';
 }
-function sendBd(){
-  const pb = $('pb').value; if(!$('mc').value) return err(new Error('Choose the machine / मशीन चुनें')); if(!pb) return err(new Error('Choose what is wrong / खराबी चुनें'));
-  const stop = S.yn.stop;
-  submit('sf_breakdown', who({machine:$('mc').value, problem:pb.split(' / ')[0], detail:$('dt').value, stopped:stop, photo:S.photo}),
-    stop ? 'Line stopped: Plant Head informed / प्लांट हेड को बताया गया' : 'Maintenance informed / मेंटेनेंस को बताया गया');
+function goBd(){
+  view('<div class="card"><h2>🔧 Machine breakdown / मशीन ख़राब</h2><label>Machine / मशीन</label>'+machineSel('mc','<option value="NOT-IN-LIST">Not in list / लिस्ट में नहीं</option>')+'<div id="mnbox"></div>'+
+    '<label>Problem type / समस्या का प्रकार</label>'+seg('ptype',[{v:'Electrical',t:'Electrical / बिजली'},{v:'Mechanical',t:'Mechanical / मैकेनिकल'},{v:'Mould-tooling',t:'Mould-tooling / मोल्ड'},{v:'Utility',t:'Utility / एयर-पानी'},{v:'Other',t:'Other / अन्य'}],'')+
+    '<label>Class / काम</label>'+seg('cls',[{v:'Repair',t:'Repair / मरम्मत'},{v:'Replacement',t:'Replacement / बदलना'},{v:'New',t:'New / नया'}],'Repair')+
+    '<label>Machine state / मशीन की हालत</label>'+seg('state',[{v:'Stopped',t:'Stopped / बंद'},{v:'Running with problem',t:'Running with problem / चल रही, दिक्कत'}],'')+
+    camera('p','Photo or 15-sec video / फ़ोटो या 15 सेकंड वीडियो', true)+'<label>Note / नोट</label><textarea id="nt" rows="2"></textarea><button class="red" onclick="sendBd()">Report / भेजें</button>'+foot()+'</div>');
+}
+window.on_mc = () => { const b=$('mnbox'); if(b) b.innerHTML = val('mc')==='NOT-IN-LIST' ? '<label>Machine name / मशीन का नाम</label><input id="mname">' : ''; };
+function sendBd(){ submit('sf_breakdown', who({machine: val('mc'), machineName: val('mname'), ptype: S.sel.ptype, cls: S.sel.cls, state: S.sel.state, note: val('nt'), photo: S.photo.p}), 'Maintenance is informed / मेंटेनेंस को खबर दी'); }
+async function goBdList(){
+  view('<div class="card">Loading… / लोड हो रहा है…</div>');
+  try{ const r = await call('sf_openBd', who());
+    view('<div class="card"><h2>Open breakdowns / खुले ब्रेकडाउन</h2>'+(r.breakdowns.map(b=>'<div class="tk"><b>'+esc(b.id)+'</b> · '+esc(b.machine)+' · '+esc(b.status)+'<div class="muted">'+esc(b.problem)+' · '+b.age+' h'+(b.eta?' · fix by '+esc(b.eta):'')+'</div><button onclick="bdUpd(\''+q(b.id)+'\')">Update / अपडेट</button></div>').join('')||'<p>None open / कोई नहीं</p>')+foot()+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+foot()+'</div>'); }
 }
 function bdUpd(id){
-  view('<div class="card"><b>Update '+esc(id)+' / अपडेट</b>' +
-    '<label>Note (spare name, technician, what was done) / नोट</label><input id="nt">' +
-    '<button onclick="bdStep(\''+q(id)+'\',\'ack\')">Acknowledged, working on it / देख रहे हैं</button>' +
-    '<button onclick="bdStep(\''+q(id)+'\',\'spare\')">Waiting for spare / पार्ट का इंतज़ार</button>' +
-    '<button onclick="bdStep(\''+q(id)+'\',\'tech\')">Technician or vendor called / टेक्नीशियन बुलाया</button>' +
-    '<button onclick="bdStep(\''+q(id)+'\',\'repair\')">Under repair / रिपेयर चल रहा है</button>' +
-    '<button class="green" onclick="bdStep(\''+q(id)+'\',\'restored\')">Restored, machine running / मशीन चालू</button>' + back('goMaint()') + '</div>');
-}
-function bdStep(id, step){
-  submit('sf_bdUpdate', who({bd:id, step, note:$('nt').value}), null, async r => {
-    try{ S.me = await call('sf_login', who()); }catch(e){}
-    okScreen(r.ref, step==='restored' ? 'Plant Head will verify and close / प्लांट हेड चेक करके बंद करेंगे' : r.status);
-  });
-}
-
-/* ---------- Scrap ---------- */
-function goScrap(){
-  S.photo='';
-  const st = S.boot.stages, stages = Object.keys(st), def = stages.indexOf(S.boot.area.stage)>=0 ? S.boot.area.stage : stages[0];
-  const mc = S.boot.machine ? S.boot.machine.name : '';
-  view('<div class="card"><b>♻️ Scrap weighing / स्क्रैप वज़न</b>' +
-    '<label>Stage / स्टेज</label><select id="sg" onchange="scrapTypes()">'+opt(stages, def)+'</select>' +
-    '<label>Scrap type / स्क्रैप का प्रकार</label><select id="ty" onchange="cuNote()"></select><div id="cu"></div>' +
-    '<label>Machine / line / मशीन</label><select id="mc"><option value="">-</option>'+opt(S.boot.machines.map(m=>m.name), mc)+'</select>' +
-    '<div class="row"><div><label>Weight kg / वज़न किलो</label><input id="kg" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label>Pieces / पीस</label><input id="pc" type="number" inputmode="numeric" min="0"></div></div>' +
-    '<label>Model or plan code / मॉडल</label><input id="md">' +
-    '<label>Reason / कारण</label><input id="rs">' +
-    '<label>Moved to scrap yard? / स्क्रैप यार्ड में रखा?</label>' + yn('yard', false) +
-    '<label>Shift</label><select id="sh">'+opt(['Day','Night'], S.boot.shift)+'</select>' +
-    '<p class="muted"><b>Photo must show the scale reading and the scrap. / फ़ोटो में कांटे की रीडिंग और स्क्रैप दिखना चाहिए।</b></p>' +
-    camera('pv','Scale photo (required) / कांटे की फ़ोटो (ज़रूरी)') +
-    '<button class="amber" onclick="sendScrap()">Submit / भेजें</button>' + back() + '</div>');
-  scrapTypes();
-}
-function scrapTypes(){
-  const own = S.boot.stages[$('sg').value] || [];
-  $('ty').innerHTML = opt(own.concat(S.boot.scrapTypes.filter(x => own.indexOf(x)<0))); cuNote();
-}
-function cuNote(){ $('cu').innerHTML = /copper|kattey|brass/i.test($('ty').value) ? '<p class="err">Copper-bearing scrap: keep it in the locked copper bin, never mix with PVC. / तांबे वाला स्क्रैप अलग रखें।</p>' : ''; }
-function sendScrap(){
-  if(!S.photo) return err(new Error('Photo of the scale reading is required / कांटे की फ़ोटो ज़रूरी है'));
-  submit('sf_scrap', who({stage:$('sg').value, type:$('ty').value, machine:$('mc').value, kg:$('kg').value, pcs:$('pc').value, model:$('md').value, reason:$('rs').value, yard:S.yn.yard, shift:$('sh').value, photo:S.photo}),
-    'Scrap saved / स्क्रैप सेव हो गया');
-}
-
-/* ---------- Production ---------- */
-function unitOf(m){ const u = String((m && m.unit) || ''); return /^m(\/|$)/.test(u) ? 'm' : /shot/.test(u) ? 'shots' : 'pcs'; }
-function goProd(){
-  S.photo='';
-  const ms = S.boot.machines, sel = S.boot.machine ? S.boot.machine.id : (ms[0] ? ms[0].id : '');
-  view('<div class="card"><b>📊 Production / प्रोडक्शन</b>' +
-    '<div class="row"><div><label>Date / तारीख</label><input id="dt" value="'+esc(S.boot.date)+'"></div><div><label>Shift</label><select id="sh">'+opt(['Day','Night'], S.boot.shift)+'</select></div></div>' +
-    '<label>Line / machine / लाइन</label><select id="ln" onchange="prodUnit()">'+opt(ms.map(m=>({v:m.id, t:m.name})), sel)+'</select>' +
-    '<label>Model / मॉडल</label><input id="md">' +
-    '<div class="row"><div><label>Target / टारगेट</label><input id="tg" type="number" inputmode="numeric" min="0"></div><div><label>Actual / असली</label><input id="ac" type="number" inputmode="numeric" min="0"></div></div>' +
-    '<label>Unit</label><select id="un">'+opt(['pcs','m','shots'])+'</select>' +
-    '<label>Operators on the line / ऑपरेटर कितने</label><input id="op" type="number" inputmode="numeric" min="0">' +
-    '<div class="row"><div><label>Downtime min / बंद मिनट</label><input id="dn" type="number" inputmode="numeric" min="0"></div><div><label>Reason / कारण</label><input id="rs"></div></div>' +
-    camera('pv','Photo of hourly sheet (optional) / घंटे की शीट की फ़ोटो') +
-    '<button onclick="sendProd()">Submit / भेजें</button>' + back() + '</div>');
-  prodUnit();
-}
-function prodUnit(){ const m = S.boot.machines.find(x=>x.id===$('ln').value); $('un').value = unitOf(m); }
-function sendProd(){
-  const m = S.boot.machines.find(x=>x.id===$('ln').value) || {};
-  if($('ac').value==='') return err(new Error('Enter the actual output / असली प्रोडक्शन लिखें'));
-  submit('sf_production', who({date:$('dt').value, shift:$('sh').value, line:m.name, machineId:m.id, model:$('md').value, target:$('tg').value, actual:$('ac').value, unit:$('un').value, operators:$('op').value, downtime:$('dn').value, reason:$('rs').value, photo:S.photo}),
-    null, r => okScreen(r.ref, 'Production saved / प्रोडक्शन सेव हो गया', r.suggestBreakdown ? '<p class="err">Downtime over 30 minutes. Was it a machine problem? / 30 मिनट से ज़्यादा बंद रहा।</p><button class="red" onclick="S.boot.machine={id:\''+q(m.id)+'\',name:\''+q(m.name)+'\'};goMaint()">Report machine problem / मशीन खराबी बताएं</button>' : ''));
-}
-
-/* ---------- Plant Head / CEO private link without an area ---------- */
-function approvals(){
-  view('<div class="card"><b>Approvals / अप्रूवल</b><button class="green" onclick="approve5s()">5S photos / 5S फ़ोटो</button><button onclick="verifyBd()">Machines restored: verify / मशीन चेक करें</button><p id="busy" class="muted"></p><p id="msg"></p></div>');
+  view('<div class="card"><h2>Update '+esc(id)+'</h2><label>Status / स्टेटस</label>'+seg('step',[{v:'working',t:'Engineer working / इंजीनियर लगा है'},{v:'spare',t:'Waiting for spare / पार्ट का इंतज़ार'},{v:'vendor',t:'Outside vendor / बाहर का मिस्त्री'},{v:'fixed',t:'Fixed, waiting confirmation / ठीक, पुष्टि बाकी'}],'')+
+    '<label>Expected fix time / कब तक ठीक</label><input id="eta" type="datetime-local"><label>Note / नोट</label><textarea id="nt" rows="2"></textarea>'+camera('p','Photo (optional) / फ़ोटो')+
+    '<button onclick="submit(\'sf_bdUpdate\', who({bd:\''+q(id)+'\', step:S.sel.step, eta:val(\'eta\'), note:val(\'nt\'), photo:S.photo.p}))">Save / सेव</button>'+foot('goBdList()')+'</div>');
 }
 async function verifyBd(){
-  busy(true,'Loading… / लोड हो रहा है…');
-  try{
-    const r = await call('sf_bdVerify', {key:KEY});
-    view('<div class="card"><b>Restored, waiting for your check: '+r.items.length+'</b><div class="muted">'+esc(r.approver)+'</div>' +
-      r.items.map(x=>'<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.machine)+'<div class="muted">'+esc(x.problem)+'</div><button class="green" onclick="bdOk(\''+q(x.id)+'\',true)">Running OK, close / चालू है, बंद करें</button><button class="red" onclick="bdOk(\''+q(x.id)+'\',false)">Not OK / ठीक नहीं</button></div>').join('') +
-      back('approvals()') + '</div>');
-  }catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+back('approvals()')+'</div>'); }
+  view('<div class="card">Loading… / लोड हो रहा है…</div>');
+  try{ const r = await call('sf_bdVerify', {key: KEY});
+    view('<div class="card"><h2>Fixed machines to confirm / चालू मशीन की पुष्टि</h2>'+(r.items.map(b=>'<div class="tk"><b>'+esc(b.id)+'</b> · '+esc(b.machine)+'<div class="muted">'+esc(b.problem)+'</div><button class="green" onclick="bdOk(\''+q(b.id)+'\',true)">Running, close / चालू है, बंद करें</button><button class="red" onclick="bdOk(\''+q(b.id)+'\',false)">Not OK / ठीक नहीं</button></div>').join('')||'<p>Nothing waiting / कुछ बाकी नहीं</p>')+foot()+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+foot()+'</div>'); }
 }
-async function bdOk(id, ok){
-  let reason = ''; if(!ok){ reason = prompt('What is still wrong? / क्या ठीक नहीं है?') || ''; if(!reason) return; }
-  busy(true);
-  try{ await call('sf_bdVerify', {key:KEY, bd:id, ok, reason}); verifyBd(); } catch(e){ err(e); }
+async function bdOk(id, ok){ let reason=''; if(!ok){ reason=prompt('What is still wrong? / क्या ठीक नहीं?'); if(!reason) return; } busy(true); try{ await call('sf_bdVerify', {key:KEY, bd:id, ok, reason}); verifyBd(); }catch(e){ err(e); } }
+
+/* ---------- 3. Scrap ---------- */
+function goScrap(){
+  view('<div class="card"><h2>♻️ Scrap weighing / स्क्रैप तौल</h2><label>Stage / स्टेज</label>'+seg('group',[{v:'Cable copper',t:'Cable copper / तांबा'},{v:'Cable PVC',t:'Cable PVC'},{v:'Assembly',t:'Assembly / असेंबली'},{v:'Moulding',t:'Moulding / मोल्डिंग'},{v:'Packing',t:'Packing / पैकिंग'},{v:'Other',t:'Other / अन्य'}],'')+
+    '<label>Shift / शिफ्ट</label>'+shiftSeg()+'<button class="alt" onclick="sendNil()">Nil scrap this shift / इस शिफ्ट कोई स्क्रैप नहीं</button><div id="scbox"></div>'+foot()+'</div>');
 }
+window.on_group = (g) => {
+  const nodes = (S.boot.scrap[g]||[]);
+  const stages = nodes.map(n=>n.stage);
+  $('scbox').innerHTML = (stages.length ? '<label>Process / प्रोसेस</label><select id="st" onchange="scTypes()">'+opt(stages)+'</select>' : '') + '<label>Scrap type / स्क्रैप का प्रकार</label>'+(stages.length?'<select id="ty" onchange="cuNote()"></select>':'<input id="ty">')+'<div id="cu"></div>'+
+    '<label>Weight kg / वज़न किलो</label><input id="kg" type="number" step="0.01" inputmode="decimal">'+camera('p','Photo of the scale reading (required) / कांटे की फ़ोटो (ज़रूरी)')+'<label>Note / नोट</label><input id="nt"><button class="amber" onclick="sendScrap()">Submit / भेजें</button>';
+  if(stages.length) scTypes();
+};
+function scTypes(){ const n = (S.boot.scrap[S.sel.group]||[]).find(x=>x.stage===val('st')); $('ty').innerHTML = opt(n?n.types:[]); cuNote(); }
+function cuNote(){ $('cu').innerHTML = /copper|kattey|brass/i.test(val('ty')) ? '<p class="err">Copper-bearing scrap: keep it in the locked copper bin, never mix with PVC. / तांबे वाला स्क्रैप लॉक बिन में रखें।</p>' : ''; }
+function sendScrap(){ submit('sf_scrap', who({group:S.sel.group, stage: val('st')||S.sel.group, type: val('ty'), kg: val('kg'), shift: S.sel.shift, note: val('nt'), photo: S.photo.p})); }
+function sendNil(){ if(!S.sel.group){ return err('Choose the stage first / पहले स्टेज चुनें'); } submit('sf_scrap', who({group:S.sel.group, shift:S.sel.shift, nil:true}), 'Nil scrap recorded / शून्य स्क्रैप दर्ज'); }
+
+/* ---------- 4. Production ---------- */
+const partList = () => '<datalist id="parts">'+S.boot.parts.map(p=>'<option value="'+esc(p.c)+'">'+esc(p.n)+'</option>').join('')+'</datalist>';
+function goProd(){
+  view('<div class="card"><h2>📊 Production entry / प्रोडक्शन</h2><label>Department / विभाग</label>'+seg('dept',[{v:'Cable',t:'Cable / केबल'},{v:'Assembly',t:'Assembly / असेंबली'},{v:'Moulding',t:'Moulding / मोल्डिंग'},{v:'Packing',t:'Packing / पैकिंग'}],'')+
+    '<div id="lnbox"></div><label>Shift / शिफ्ट</label>'+shiftSeg()+'<label>Date / तारीख</label><input id="dt" value="'+esc(S.boot.date)+'">'+
+    '<label>Part or model / पार्ट या मॉडल</label><input id="pt" list="parts" placeholder="Type code or name / कोड लिखें">'+partList()+
+    '<div class="row"><div><label>Made / बना</label><input id="md" type="number" inputmode="numeric"></div><div><label>Rejected / रिजेक्ट</label><input id="rj" type="number" inputmode="numeric"></div></div>'+
+    '<div class="row"><div><label>Unit / यूनिट</label><select id="un">'+opt(['pcs','m','shots','kg'])+'</select></div><div><label>Manpower / आदमी</label><input id="mp" type="number" inputmode="numeric"></div></div>'+
+    '<div class="row"><div><label>Downtime min / बंद मिनट</label><input id="dn" type="number" inputmode="numeric"></div><div><label>Reason / कारण</label><input id="rs"></div></div>'+
+    '<label>Cable plan code (optional) / प्लान कोड</label><input id="cp" placeholder="CP-261129-01"><label>Traveller tag (optional) / ट्रैवलर</label><input id="tv" placeholder="TRV-26-00001">'+
+    camera('p','Hourly sheet photo (optional) / शीट की फ़ोटो')+'<button onclick="sendProd()">Submit / भेजें</button>'+foot()+'</div>');
+}
+window.on_dept = (d) => {
+  const key = {Cable:'cable', Assembly:'assembl', Moulding:'mould', Packing:'pack'}[d];
+  const ms = S.boot.machines.filter(m=>m.dept.toLowerCase().indexOf(key)>=0);
+  const lines = d==='Assembly' ? ['Line 1','Line 2','Line 3','Line 4'] : [];
+  $('lnbox').innerHTML = '<label>Line / machine / लाइन या मशीन</label><select id="ln">'+pick+opt(lines.concat(ms.map(m=>m.name)))+'<option value="Other">Other / अन्य</option></select>';
+  $('un').value = d==='Cable' ? 'm' : d==='Moulding' ? 'shots' : 'pcs';
+};
+function sendProd(){
+  const part = val('pt').split(' ')[0];
+  submit('sf_production', who({dept:S.sel.dept, line: val('ln'), shift:S.sel.shift, date: val('dt'), part, made: val('md'), rejected: val('rj'), unit: val('un'), manpower: val('mp'), downtime: val('dn'), reason: val('rs'), cp: val('cp'), trv: val('tv'), photo: S.photo.p}), '',
+    r => okScreen(r, '', r.suggestBreakdown ? '<button class="red" onclick="goBd()">Down over 30 min? Report the breakdown / ब्रेकडाउन बताएं</button>' : ''));
+}
+
+/* ---------- 5. Material handover ---------- */
+const HO_QUICK = [['Cable','Cutting'],['Cutting','Assembly line'],['Store','Assembly line'],['Assembly line','Moulding'],['Moulding','Packing'],['Packing','FG store']];
+function goHo(){
+  view('<div class="card"><h2>📦 Material handover / माल देना</h2><label>Quick pick / जल्दी चुनें</label><div class="seg">'+HO_QUICK.map(p=>'<button type="button" onclick="hoPair(\''+p[0]+'\',\''+p[1]+'\')">'+p[0]+' → '+p[1]+'</button>').join('')+'</div>'+
+    '<div class="row"><div><label>From / कहाँ से</label><select id="fr">'+pick+opt(S.boot.depts)+'</select></div><div><label>To / कहाँ को</label><select id="to">'+pick+opt(S.boot.depts)+'</select></div></div>'+
+    '<label>Part / पार्ट</label><input id="pt" list="parts" placeholder="Type code or name / कोड लिखें">'+partList()+
+    '<div class="row"><div><label>Quantity / मात्रा</label><input id="qt" type="number" step="any" inputmode="decimal"></div><div><label>Unit / यूनिट</label><select id="un">'+opt(['pcs','m','kg','drums'])+'</select></div></div>'+
+    '<label>Traveller or bundle tag (if any) / टैग नंबर</label><input id="tg" placeholder="TRV-26-00001">'+camera('p','Photo of the material / सामान की फ़ोटो')+
+    '<p class="muted">The receiving line leader confirms the quantity in this app. / लेने वाले लाइन लीडर इस ऐप में मात्रा की पुष्टि करेंगे।</p><button class="green" onclick="sendHo()">Hand over / भेजें</button>'+foot()+'</div>');
+}
+function hoPair(a,b){ $('fr').value=a; $('to').value=b; }
+function sendHo(){ submit('sf_handover', who({from: val('fr'), to: val('to'), part: val('pt').split(' ')[0], qty: val('qt'), unit: val('un'), tag: val('tg'), photo: S.photo.p}), 'Waiting for the receiver to confirm / लेने वाले की पुष्टि बाकी'); }
+async function goHoWait(){
+  view('<div class="card">Loading… / लोड हो रहा है…</div>');
+  try{ const r = await call('sf_hoWaiting', who());
+    view('<div class="card"><h2>Material waiting for you / आपके लिए माल</h2><p class="muted">Count it yourself, then enter what you received. / ख़ुद गिनें, फिर मिली मात्रा लिखें।</p>'+(r.items.map(h=>'<div class="tk"><b>'+esc(h.from)+' → '+esc(h.to)+'</b>'+(h.mine?'':' <span class="muted">(other dept)</span>')+'<div>'+esc(h.part)+' · '+esc(h.qty)+' '+esc(h.unit)+(h.tag?' · '+esc(h.tag):'')+'</div><div class="muted">by '+esc(h.by)+' · '+h.age+' h ago · '+esc(h.id)+'</div>'+(h.photo?'<img class="prev" src="'+esc(h.photo)+'">':'')+
+      '<label>Received qty / मिली मात्रा</label><input id="rq_'+esc(h.id)+'" type="number" step="any" inputmode="decimal" value="'+esc(h.qty)+'"><input id="rn_'+esc(h.id)+'" placeholder="Note if different / फ़र्क हो तो नोट"><button class="green" onclick="hoConf(\''+q(h.id)+'\')">Confirm received / पुष्टि करें</button></div>').join('')||'<p>Nothing waiting / कुछ बाकी नहीं</p>')+foot()+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+foot()+'</div>'); }
+}
+function hoConf(id){ submit('sf_hoConfirm', who({ho:id, qty: val('rq_'+id), note: val('rn_'+id)})); }
+
+/* ---------- 6-7. Gate ---------- */
+function goGate(dir){
+  const vend = '<datalist id="vend">'+S.boot.vendors.map(v=>'<option value="'+esc(v.n)+'"></option>').join('')+'</datalist>';
+  if(dir==='IN') view('<div class="card"><h2>🚚 Gate IN / गेट अंदर</h2><label>Vehicle number / गाड़ी नंबर</label><input id="vh" autocapitalize="characters" placeholder="UP16AB1234">'+
+    '<label>From / कहाँ से</label>'+seg('gtype',[{v:'Vendor',t:'Vendor / सप्लायर'},{v:'Customer return',t:'Customer return / ग्राहक वापसी'},{v:'Job work back',t:'Job work back / जॉब वर्क वापस'},{v:'Other',t:'Other / अन्य'}],'')+
+    '<label>Party name / पार्टी</label><input id="py" list="vend" placeholder="Type name / नाम लिखें">'+vend+
+    '<label>Document / कागज़</label>'+seg('doc',[{v:'Invoice',t:'Invoice / बिल'},{v:'Challan',t:'Challan / चालान'},{v:'Returnable challan',t:'Returnable challan / वापसी चालान'},{v:'No document',t:'No document / कोई कागज़ नहीं'}],'')+
+    '<label>Document number / कागज़ का नंबर</label><input id="dn"><label>Material and approx quantity / क्या माल, कितना</label><input id="mt">'+
+    camera('p','Photo of the material / माल की फ़ोटो')+camera('p2','Photo of the document / कागज़ की फ़ोटो')+'<button class="green" onclick="sendGate(\'IN\')">Submit / भेजें</button>'+foot()+'</div>');
+  else view('<div class="card"><h2>🚛 Gate OUT / गेट बाहर</h2><label>Vehicle number / गाड़ी नंबर</label><input id="vh" autocapitalize="characters" placeholder="DL01LAE8295">'+
+    '<label>To / कहाँ</label>'+seg('gtype',[{v:'Customer dispatch',t:'Customer dispatch / ग्राहक माल'},{v:'Job work',t:'Job work / जॉब वर्क'},{v:'Returnable to vendor',t:'Returnable to vendor / सप्लायर वापसी'},{v:'Scrap sale',t:'Scrap sale / स्क्रैप बिक्री'},{v:'Other',t:'Other / अन्य'}],'')+
+    '<label>Party name / पार्टी</label><input id="py" list="vend">'+vend+'<label>Invoice or challan number / बिल या चालान नंबर</label><input id="dn"><div id="rtbox"></div><label>Material (optional) / माल</label><input id="mt">'+
+    camera('p','Photo of the loaded material / लदे माल की फ़ोटो')+camera('p2','Photo of the document / कागज़ की फ़ोटो')+'<button class="green" onclick="sendGate(\'OUT\')">Submit / भेजें</button>'+foot()+'</div>');
+}
+window.on_gtype = (t) => { const b=$('rtbox'); if(b) b.innerHTML = (t==='Job work'||t==='Returnable to vendor') ? '<label>Expected return date / वापसी की तारीख</label><input id="rt" type="date">' : ''; };
+function sendGate(dir){
+  const py = val('py'), v = S.boot.vendors.find(x=>x.n===py);
+  const a = who({vehicle: val('vh'), type: S.sel.gtype, party: py, partyId: v?v.id:'', docNo: val('dn'), material: val('mt'), photo: S.photo.p, photo2: S.photo.p2});
+  if(dir==='IN'){ a.doc = S.sel.doc; submit('sf_gateIn', a); } else { a.returnBy = val('rt'); submit('sf_gateOut', a); }
+}
+async function goGrn(){
+  view('<div class="card">Loading… / लोड हो रहा है…</div>');
+  try{ const r = await call('sf_grnList', who());
+    view('<div class="card"><h2>Gate IN count / गेट माल गिनती</h2><p class="muted">Count the material and enter the real quantity. / माल गिनकर असली मात्रा लिखें।</p>'+(r.items.map(g=>'<div class="tk"><b>'+esc(g.party)+'</b> · '+esc(g.doc)+'<div>'+esc(g.material)+'</div><div class="muted">'+esc(g.vehicle)+' · '+esc(g.at)+' · '+esc(g.id)+'</div>'+(g.photo?'<img class="prev" src="'+esc(g.photo)+'">':'')+
+      (g.poLines.length?'<label>PO line / PO लाइन</label><select id="pl_'+esc(g.id)+'"><option value="">- none / नहीं -</option>'+opt(g.poLines.map(l=>({v:l.id, t:l.po+' · '+l.item+' · '+l.qty})))+'</select>':'')+
+      '<label>Counted quantity with unit / गिनी मात्रा</label><input id="cq_'+esc(g.id)+'" placeholder="e.g. 180 gross"><input id="cn_'+esc(g.id)+'" placeholder="Note / नोट"><button class="green" onclick="grnOk(\''+q(g.id)+'\')">Confirm count / गिनती पक्की</button></div>').join('')||'<p>Nothing waiting / कुछ बाकी नहीं</p>')+foot()+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card">'+foot()+'</div>'); }
+}
+function grnOk(id){ submit('sf_grnConfirm', who({gate:id, counted: val('cq_'+id), poLine: val('pl_'+id), note: val('cn_'+id)})); }
+
+/* ---------- live board ---------- */
+async function board(){
+  view('<div class="card">Loading board… / बोर्ड लोड हो रहा है…</div>');
+  try{ const d = await call('sf_board', who());
+    const sec = (t, arr) => '<h3>'+esc(t)+'</h3>'+(arr.length?arr.map(x=>'<div>'+esc(x)+'</div>').join(''):'<div class="muted">None / कोई नहीं</div>');
+    const sc = Object.keys(d.scrap).map(g=>{ const x=d.scrap[g]; return g+': Day '+Math.round(x.Day*100)/100+' kg, Night '+Math.round(x.Night*100)/100+' kg'+(x.limit==null?'':' (limit '+x.limit+')')+(x.nil.length?' · nil '+x.nil.join(','):''); });
+    const pr = Object.keys(d.production.actual).map(k=>k+': '+d.production.actual[k]+(d.production.plan[k.split(' ')[0]]?' of plan '+d.production.plan[k.split(' ')[0]]:''));
+    view('<div class="card brd"><h2>Live board / लाइव बोर्ड</h2><p class="muted">'+esc(d.date)+' '+esc(d.shift)+' shift · '+esc(d.at)+'</p>'+
+      sec("Today's entries: "+d.entries.total, Object.keys(d.entries.byModule).map(m=>m+': '+d.entries.byModule[m]))+
+      sec('Open breakdowns', d.breakdowns.map(b=>b.id+' '+b.machine+' · '+b.status+' · '+b.age+' h'))+
+      sec('5S: '+d.fiveS.open+' open, '+d.fiveS.awaiting.length+' awaiting approval', d.fiveS.awaiting)+
+      sec('Scrap today', sc)+sec('Production today vs plan', pr)+sec('Material in transit', d.transit.concat(d.hoDiff))+
+      sec('Gate IN without GRN', d.gate.noGrn)+sec('Challans not back', d.gate.notBack)+
+      sec('No entry yet this shift', ['Scrap: '+(d.missing.scrap.join(', ')||'all in'), 'Production: '+(d.missing.production.join(', ')||'all in')])+
+      '<button onclick="board()">Refresh / रिफ्रेश</button>'+foot(S.name?'home()':'start()')+'</div>'); }
+  catch(e){ view('<div class="card err">'+esc(e.message)+'</div><div class="card"><button onclick="'+(S.name?'home()':'pickName()')+'">Back / वापस</button></div>'); }
+}
+
 start();
 </script>
 </body>
