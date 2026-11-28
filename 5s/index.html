@@ -81,32 +81,44 @@ function pickName(){
     (p.length ? p.map(x=>'<button onclick="setName(\''+esc(x.name).replace(/'/g,"\\'")+'\')">'+esc(x.name)+'</button>').join('') : '<p class="muted">No names set up for this area yet. Ask the Plant Head. / इस एरिया के लिए नाम नहीं जुड़े हैं।</p>') +
     '</div></div>');
 }
-function setName(n){ S.name = n; home(); }
+async function setName(n){ S.name = n; view('<div class="card muted">Loading… / लोड हो रहा है…</div>'); try{ S.boot = await call('boot', {area: AREA}); }catch(e){} home(); }
+
+function taskCard(){
+  const t = S.boot.tickets || [];
+  if(!t.length) return '';
+  const row = x => {
+    let st, btn = '';
+    if(x.status==='Done - awaiting check'){ st = 'Before ✓ After ✓ · waiting for approval / अप्रूवल का इंतज़ार'; }
+    else if(x.status==='Redo'){ st = 'Sent back for redo. Clean again. / दोबारा सफ़ाई करें'; btn = '<button onclick="go5sFor(\''+esc(x.id)+'\',\'after\')">Take after photo / बाद की फ़ोटो</button>'; }
+    else if(x.hasBefore){ st = 'Before ✓ · after photo pending / बाद की फ़ोटो बाकी'; btn = '<button class="green" onclick="go5sFor(\''+esc(x.id)+'\',\'after\')">Take after photo / बाद की फ़ोटो</button>'; }
+    else { st = 'Not started / शुरू नहीं'; btn = '<button onclick="go5sFor(\''+esc(x.id)+'\',\'before\')">Take before photo / पहले की फ़ोटो</button>'; }
+    return '<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.pillar||'')+'<div class="muted">'+esc(st)+'</div>'+btn+'</div>';
+  };
+  return '<div class="card"><b>Today\'s 5S tasks here / आज के 5S काम</b>' + t.map(row).join('') + '</div>';
+}
 
 function home(){
-  view('<div class="card"><div class="muted">'+esc(S.name)+' · '+esc(S.boot.shift)+' shift</div>' +
-    '<button class="big" onclick="go5s()">5S photo / 5S फ़ोटो</button>' +
+  view(taskCard() + '<div class="card"><div class="muted">'+esc(S.name)+' · '+esc(S.boot.shift)+' shift</div>' +
     '<button class="big" onclick="goScrap()">Scrap weighing / स्क्रैप वज़न</button>' +
     '<button class="big" onclick="goClose()">Shift close (scrap total) / शिफ्ट क्लोज़</button>' +
     '<button class="big" onclick="goProb()">Report a problem / समस्या बताएं</button>' +
     '<button class="alt" onclick="pickName()">Change name / नाम बदलें</button></div>');
 }
 const back = '<button class="alt" onclick="home()">Back / वापस</button><p id="busy" class="muted"></p><p id="msg"></p>';
-function done(t){ view('<div class="card"><p class="ok">'+esc(t)+'</p><button onclick="home()">Done / ठीक है</button></div>'); }
+function done(t){ view('<div class="card"><p class="ok">'+esc(t)+'</p><button onclick="home()">OK / ठीक है</button></div>'); }
 
-function go5s(){
-  S.photo='';
-  const t = S.boot.tickets;
-  view('<div class="card"><b>5S photo / 5S फ़ोटो</b>' +
-    '<label>Ticket / टिकट</label><select id="tk">' + (t.length? t.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.pillar)+' · '+esc(x.status)+(x.hasBefore?' · before ✓':'')+'</option>').join('') : '<option value="">No open ticket / कोई टिकट नहीं</option>') + '</select>' +
-    '<label>Before or after? / पहले या बाद?</label><div class="row"><select id="kind"><option value="before">Before / पहले</option><option value="after">After (cleaned) / बाद में</option></select></div>' +
+function go5sFor(id, kind){
+  S.photo=''; S.tk = id; S.kind = kind;
+  const x = (S.boot.tickets||[]).find(t=>t.id===id) || {};
+  view('<div class="card"><b>'+(kind==='after'?'After photo (cleaned) / बाद की फ़ोटो':'Before photo / पहले की फ़ोटो')+'</b>' +
+    '<div class="muted">'+esc(id)+' · '+esc(x.pillar||'')+'</div><p>'+esc(x.action||'')+'</p>' +
     '<p class="muted">Stand at the floor marker. Same spot and angle for both photos. / फ़्लोर मार्कर पर खड़े होकर फ़ोटो लें।</p>' +
     camera('pv') + '<button onclick="submit5s()">Submit / भेजें</button>' + back + '</div>');
 }
 async function submit5s(){
-  const ticket = $('tk').value; if(!ticket) return err(new Error('No open ticket for this area'));
+  const ticket = S.tk; if(!ticket) return err(new Error('No open ticket for this area'));
   busy(true);
-  try{ const r = await call('photo5s', {area:AREA, name:S.name, ticket, kind:$('kind').value, photo:S.photo});
+  try{ const r = await call('photo5s', {area:AREA, name:S.name, ticket, kind:S.kind, photo:S.photo});
        S.boot = await call('boot', {area:AREA});
        done('Saved for '+r.ticket+'. '+(r.status==='Done - awaiting check'?'Waiting for approval. / अप्रूवल का इंतज़ार।':'Now clean and post the after photo. / अब सफ़ाई करके बाद की फ़ोटो भेजें।')); }
   catch(e){ err(e); }
