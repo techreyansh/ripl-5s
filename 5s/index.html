@@ -30,6 +30,8 @@
 // Backend: the RIPL 5S Automation Apps Script web app (doPost in ExtApi.gs).
 const API = "https://script.google.com/macros/s/AKfycbyU6yy2vi_JkIVZ0VD2LAaezr3_ri-IyWEg3u1WprubOJrDYzFG9eFshPHzGofayjBT/exec";
 const AREA = new URLSearchParams(location.search).get('a') || '';
+// Approvers open their private link: .../5s/#k=<key>. The key stays in the page, never sent to GitHub.
+const KEY = (new URLSearchParams(location.hash.slice(1)).get('k')) || '';
 const S = { boot:null, name:'', photo:'' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -61,11 +63,12 @@ function readPhoto(input, previewId){
 const camera = (id) => '<label>Photo / फ़ोटो</label><input type="file" accept="image/*" capture="environment" onchange="readPhoto(this,\''+id+'\')"><div id="'+id+'"></div>';
 
 let idleTimer;
-function idle(){ clearTimeout(idleTimer); idleTimer = setTimeout(()=>{ S.name=''; S.photo=''; pickName(); }, 180000); }
+function idle(){ clearTimeout(idleTimer); if(KEY) return; idleTimer = setTimeout(()=>{ S.name=''; S.photo=''; pickName(); }, 180000); }
 document.addEventListener('click', idle); document.addEventListener('input', idle);
 
 async function start(){
-  if(!AREA){ view('<div class="card err">Scan the QR code at your area. / अपने एरिया का QR स्कैन करें।</div><div class="card"><button class="alt" onclick="approverLogin()">Approver login / अप्रूवर</button></div>'); return; }
+  if(KEY){ $('areaName').textContent = 'Approvals / अप्रूवल'; loadPending(KEY); return; }
+  if(!AREA){ view('<div class="card err">Scan the QR code at your area. / अपने एरिया का QR स्कैन करें।</div>'); return; }
   try{ S.boot = await call('boot', {area: AREA}); }
   catch(e){ view('<div class="card err">'+esc(e.message)+'</div>'); return; }
   $('areaName').textContent = S.boot.area.name + '  |  ' + S.boot.area.id;
@@ -76,7 +79,7 @@ function pickName(){
   const p = S.boot.people.filter(x=>!x.approver);
   view('<div class="card"><b>Who are you? / आप कौन हैं?</b><div class="names">' +
     (p.length ? p.map(x=>'<button onclick="setName(\''+esc(x.name).replace(/'/g,"\\'")+'\')">'+esc(x.name)+'</button>').join('') : '<p class="muted">No names set up for this area yet. Ask the Plant Head. / इस एरिया के लिए नाम नहीं जुड़े हैं।</p>') +
-    '</div></div><div class="card"><button class="alt" onclick="approverLogin()">Approver login (PIN) / अप्रूवर</button></div>');
+    '</div></div>');
 }
 function setName(n){ S.name = n; home(); }
 
@@ -152,21 +155,17 @@ async function submitProb(){
   catch(e){ err(e); }
 }
 
-// Approvers: PIN only, kept in memory for this page, never stored on the phone.
-function approverLogin(){
-  view('<div class="card"><b>Approver PIN / अप्रूवर PIN</b><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">' +
-    '<button onclick="loadPending()">Enter / प्रवेश</button><button class="alt" onclick="S.boot?pickName():start()">Back / वापस</button><p id="busy" class="muted"></p><p id="msg"></p></div>');
-}
+// Approvers: private link only (#k=...), key kept in memory for this page.
 async function loadPending(pin){
-  pin = pin || $('pin').value; S.pin = pin;
+  pin = pin || S.pin; S.pin = pin;
   busy(true,'Loading… / लोड हो रहा है…');
   try{
     const r = await call('pending', {pin});
     view('<div class="card"><b>Waiting for approval: '+r.items.length+'</b><div class="muted">'+esc(r.approver)+'</div>' +
       r.items.map(x=>'<div class="tk"><b>'+esc(x.id)+'</b> · '+esc(x.area)+'<div class="row"><div>Before'+(x.before?'<img class="prev" src="'+x.before+'">':'<p class="muted">none</p>')+'</div><div>After'+(x.after?'<img class="prev" src="'+x.after+'">':'')+'</div></div>' +
         '<button class="green" onclick="decide(\''+esc(x.id)+'\',true)">Approve / मंज़ूर</button><button class="red" onclick="decide(\''+esc(x.id)+'\',false)">Redo / दोबारा</button></div>').join('') +
-      '<button class="alt" onclick="S.pin=\'\';S.boot?pickName():start()">Log out / बाहर</button><p id="busy" class="muted"></p><p id="msg"></p></div>');
-  }catch(e){ err(e); }
+      '<button class="alt" onclick="loadPending()">Refresh / रीफ़्रेश</button><p id="busy" class="muted"></p><p id="msg"></p></div>');
+  }catch(e){ if($('msg')) err(e); else view('<div class="card err">'+esc(e.message||e)+'</div>'); }
 }
 async function decide(id, ok){
   let reason = '';
