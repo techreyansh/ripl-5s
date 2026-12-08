@@ -267,8 +267,12 @@ function sendNil(){ if(!S.sel.group){ return err('Choose the stage first / प�
 
 /* ---------- 4. Production ---------- */
 const partList = () => '<datalist id="parts">'+S.boot.parts.map(p=>'<option value="'+esc(p.c)+'">'+esc(p.n)+'</option>').join('')+'</datalist>';
+// Phase 1 (dry run until approved): line start and shift close forms. Shown when the backend says p1 (Rules
+// "SF line start / shift close forms (Y/N)" = Y) or when the page is opened with ?p1=1 for testing.
+const P1 = () => !!((S.boot && S.boot.p1) || Q.get('p1') === '1');
 function goProd(){
-  view('<div class="card"><h2>📊 Production entry / प्रोडक्शन</h2><label>Department / विभाग</label>'+seg('dept',[{v:'Cable',t:'Cable / केबल'},{v:'Assembly',t:'Assembly / असेंबली'},{v:'Moulding',t:'Moulding / मोल्डिंग'},{v:'Packing',t:'Packing / पैकिंग'}],'')+
+  view((P1() ? '<div class="card extra"><b>Line leader / लाइन लीडर</b><button onclick="goLineStart()">🟢 Line start (by 9:30) / लाइन शुरू</button><button onclick="goShiftClose()">🔴 Shift close / शिफ्ट बंद</button></div>' : '')+
+    '<div class="card"><h2>📊 Production entry / प्रोडक्शन</h2><label>Department / विभाग</label>'+seg('dept',[{v:'Cable',t:'Cable / केबल'},{v:'Assembly',t:'Assembly / असेंबली'},{v:'Moulding',t:'Moulding / मोल्डिंग'},{v:'Packing',t:'Packing / पैकिंग'}],'')+
     '<div id="lnbox"></div><label>Shift / शिफ्ट</label>'+shiftSeg()+'<label>Date / तारीख</label><input id="dt" value="'+esc(S.boot.date)+'">'+
     '<label>Part or model / पार्ट या मॉडल</label><input id="pt" list="parts" placeholder="Type code or name / कोड लिखें">'+partList()+
     '<div class="row"><div><label>Made / बना</label><input id="md" type="number" inputmode="numeric"></div><div><label>Rejected / रिजेक्ट</label><input id="rj" type="number" inputmode="numeric"></div></div>'+
@@ -288,6 +292,45 @@ function sendProd(){
   const part = val('pt').split(' ')[0];
   submit('sf_production', who({dept:S.sel.dept, line: val('ln'), shift:S.sel.shift, date: val('dt'), part, made: val('md'), rejected: val('rj'), unit: val('un'), manpower: val('mp'), downtime: val('dn'), reason: val('rs'), cp: val('cp'), trv: val('tv'), photo: S.photo.p}), '',
     r => okScreen(r, '', r.suggestBreakdown ? '<button class="red" onclick="goBd()">Down over 30 min? Report the breakdown / ब्रेकडाउन बताएं</button>' : ''));
+}
+
+/* ---------- 4b. Line start / shift close (Phase 1) ---------- */
+const P1_CODES = [['MAT','Material / माल'],['MP','No operator / आदमी नहीं'],['BD','Breakdown / मशीन ख़राब'],['PW','Power, air, water / बिजली, हवा, पानी'],
+  ['CO','Changeover, setup / चेंजओवर, सेटअप'],['QH','Quality hold / क्वालिटी होल्ड'],['MT','Meeting, cleaning / मीटिंग, सफ़ाई'],['OT','Other / अन्य']];
+const nowHM = () => { const d = new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); };
+const num = (id, lbl) => '<div><label>'+lbl+'</label><input id="'+id+'" type="number" inputmode="numeric" min="0"></div>';
+function p1Head(title){
+  return '<div class="card"><h2>'+title+'</h2><label>Department / विभाग</label>'+seg('p1dept',[{v:'Assembly',t:'Assembly / असेंबली'},{v:'Packing',t:'Packing / पैकिंग'},{v:'Moulding',t:'Moulding / मोल्डिंग'},{v:'Cable',t:'Cable / केबल'}],'')+
+    '<div id="p1ln"></div><label>Shift / शिफ्ट</label>'+shiftSeg()+'<label>Date / तारीख</label><input id="dt" value="'+esc(S.boot.date)+'">'+
+    '<label>Model / मॉडल</label><input id="pt" list="parts" placeholder="Type code or name / कोड लिखें">'+partList();
+}
+window.on_p1dept = (d) => {
+  const key = {Cable:'cable', Assembly:'assembl', Moulding:'mould', Packing:'pack'}[d];
+  const ms = S.boot.machines.filter(m=>m.dept.toLowerCase().indexOf(key)>=0).map(m=>m.name);
+  const lines = d==='Assembly' ? ['Line 1','Line 2','Line 3','Line 4','Line 5','Line 6'] : d==='Packing' ? ['Line 1','Line 2','Line 3','Line 4'] : d==='Cable' ? ['Core','Bunching','Laying','Cutting / sheathing'] : [];
+  $('p1ln').innerHTML = '<label>Line / press / लाइन या प्रेस</label><select id="ln">'+pick+opt(lines.concat(ms.filter(x=>lines.indexOf(x)<0)))+'</select>';
+};
+function goLineStart(){
+  view(p1Head('🟢 Line start / लाइन शुरू')+
+    '<div class="row">'+num('own','Persons own / अपने आदमी')+num('con','Persons contract / कॉन्ट्रैक्ट आदमी')+'</div>'+
+    '<label>Start time / शुरू का समय</label><input id="st" type="time" value="'+nowHM()+'">'+
+    '<p class="muted">Fill by 9:30 AM. / 9:30 बजे तक भरें।</p><button onclick="sendLineStart()">Submit / भेजें</button>'+foot('goProd()')+'</div>');
+}
+function sendLineStart(){
+  submit('sf_lineStart', who({dept:S.sel.p1dept, line: val('ln'), shift:S.sel.shift, date: val('dt'), model: val('pt'), own: val('own'), contract: val('con'), start: val('st')}), 'Line start saved / लाइन शुरू दर्ज');
+}
+function goShiftClose(){
+  view(p1Head('🔴 Shift close / शिफ्ट बंद')+
+    '<div class="row">'+num('out','Output (good) / आउटपुट (ठीक)')+num('rj','Rejected / रिजेक्ट')+'</div>'+
+    '<div class="row">'+num('otp','Persons on OT / OT आदमी')+'<div><label>OT hours each / हर आदमी के OT घंटे</label><input id="oth" type="number" inputmode="decimal" min="0" step="0.5"></div></div>'+
+    '<label>Close time / बंद का समय</label><input id="ct" type="time" value="'+nowHM()+'">'+
+    '<label>Stop minutes by reason / बंद मिनट कारण के साथ</label>'+
+    P1_CODES.map(c => '<div class="row" style="align-items:center"><div style="flex:2"><b>'+c[0]+'</b> '+esc(c[1])+'</div><div><input id="sp_'+c[0]+'" type="number" inputmode="numeric" min="0" placeholder="min"></div></div>').join('')+
+    '<button onclick="sendShiftClose()">Submit / भेजें</button>'+foot('goProd()')+'</div>');
+}
+function sendShiftClose(){
+  const stops = {}; P1_CODES.forEach(c => { const v = val('sp_'+c[0]); if(v) stops[c[0]] = v; });
+  submit('sf_shiftClose', who({dept:S.sel.p1dept, line: val('ln'), shift:S.sel.shift, date: val('dt'), model: val('pt'), output: val('out'), rejected: val('rj'), otPersons: val('otp'), otHours: val('oth'), close: val('ct'), stops}), 'Shift close saved / शिफ्ट बंद दर्ज');
 }
 
 /* ---------- 5. Material handover ---------- */
